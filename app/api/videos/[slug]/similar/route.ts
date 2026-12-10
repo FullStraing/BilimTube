@@ -5,9 +5,11 @@ import { getLocaleFromCookie, translate } from '@/lib/i18n/server';
 import { prisma } from '@/lib/prisma';
 
 export async function GET(
-  _req: Request,
+  req: Request,
   { params }: { params: Promise<{ slug: string }> }
 ) {
+  const url = new URL(req.url);
+  const limit = Math.min(Math.max(Number(url.searchParams.get('limit') ?? 10), 1), 20);
   const locale = await getLocaleFromCookie();
   const { slug } = await params;
   const user = await getCurrentUserFromSession();
@@ -34,7 +36,7 @@ export async function GET(
       ]
     },
     orderBy: [{ viewsCount: 'desc' }, { createdAt: 'desc' }],
-    take: 10,
+    take: limit,
     select: {
       id: true,
       slug: true,

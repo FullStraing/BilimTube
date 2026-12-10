@@ -26,7 +26,7 @@ export default async function SearchPage({
   const [videos, grouped] = await Promise.all([
     prisma.video.findMany({
       where: {
-        AND: [{ isPublished: true }, buildVideoLanguageWhere(locale), ...policyClauses, ...(category ? [{ category }] : [])]
+        AND: [{ isPublished: true, contentType: 'LONG' }, buildVideoLanguageWhere(locale), ...policyClauses, ...(category ? [{ category }] : [])]
       },
       orderBy: [{ viewsCount: 'desc' }, { createdAt: 'desc' }],
       select: {
@@ -45,7 +45,7 @@ export default async function SearchPage({
     prisma.video.groupBy({
       by: ['category'],
       where: {
-        AND: [{ isPublished: true }, buildVideoLanguageWhere(locale), ...policyClauses]
+        AND: [{ isPublished: true, contentType: 'LONG' }, buildVideoLanguageWhere(locale), ...policyClauses]
       },
       _count: { _all: true },
       orderBy: { category: 'asc' }
