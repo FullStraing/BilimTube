@@ -1,5 +1,19 @@
 ﻿# BilimTube
 
+An AI learning platform for kids: a curated video feed with categories,
+search and favourites, child profiles with parental controls, watch
+history, and short quizzes after videos.
+
+Auth is by email/phone or Google OAuth, with cookie sessions backed by
+PostgreSQL. Built with Next.js (App Router) + TypeScript, Tailwind CSS +
+shadcn/ui, TanStack Query, React Hook Form + Zod, and Prisma + PostgreSQL.
+
+Quick start: `cp .env.example .env.local`, fill in the values,
+`npm install`, `npm run prisma:migrate`, `npm run dev`.
+Full setup notes (in Russian) follow below.
+
+---
+
 ## Текущий статус
 
 MVP в активной разработке. Уже реализованы:
