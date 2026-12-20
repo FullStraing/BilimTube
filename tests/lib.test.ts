@@ -23,6 +23,11 @@ import {
   localizeVideoList,
 } from '../lib/content-localization.ts';
 import { isLocale, translate } from '../lib/i18n/messages.ts';
+import {
+  createSurveyAnalyticsToken,
+  hasSurveyAnalyticsAccess,
+  isValidSurveyAnalyticsPassword,
+} from '../lib/survey-auth.ts';
 
 describe('toTitleCase (lib/text.ts)', () => {
   it('capitalizes every word', () => {
@@ -245,3 +250,28 @@ describe('i18n helpers (lib/i18n/messages.ts)', () => {
   });
 });
 
+
+describe('survey analytics access (lib/survey-auth.ts)', () => {
+  it('rejects the old forgeable cookie value and accepts only the HMAC token', () => {
+    process.env.SURVEY_ANALYTICS_PASSWORD = 'test-only-password';
+    try {
+      assert.equal(hasSurveyAnalyticsAccess('granted'), false);
+      assert.equal(hasSurveyAnalyticsAccess(undefined), false);
+      assert.equal(hasSurveyAnalyticsAccess(createSurveyAnalyticsToken('wrong')), false);
+      assert.equal(
+        hasSurveyAnalyticsAccess(createSurveyAnalyticsToken('test-only-password')),
+        true,
+      );
+      assert.equal(isValidSurveyAnalyticsPassword('test-only-password'), true);
+      assert.equal(isValidSurveyAnalyticsPassword('granted'), false);
+    } finally {
+      delete process.env.SURVEY_ANALYTICS_PASSWORD;
+    }
+  });
+
+  it('stays locked when no password is configured', () => {
+    delete process.env.SURVEY_ANALYTICS_PASSWORD;
+    assert.equal(isValidSurveyAnalyticsPassword('anything'), false);
+    assert.equal(hasSurveyAnalyticsAccess(createSurveyAnalyticsToken('anything')), false);
+  });
+});

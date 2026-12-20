@@ -8,7 +8,7 @@ import { MainNavigation } from '@/components/layout/main-navigation';
 import { HeaderProfileLink, PageHeader } from '@/components/layout/page-header';
 import { getLocaleFromCookie, translate } from '@/lib/i18n/server';
 import { getChoiceLabel, getSurveyQuestionLabel, SURVEY_VERSION, surveyQuestions } from '@/lib/survey';
-import { SURVEY_ANALYTICS_COOKIE } from '@/lib/survey-auth';
+import { SURVEY_ANALYTICS_COOKIE, hasSurveyAnalyticsAccess } from '@/lib/survey-auth';
 import { AnalyticsAccessForm } from '@/features/survey/analytics-access-form';
 
 function formatDate(date: Date, locale: string) {
@@ -22,7 +22,7 @@ function formatDate(date: Date, locale: string) {
 export default async function SurveyAnalyticsPage() {
   const locale = await getLocaleFromCookie();
   const cookieStore = await cookies();
-  const hasAnalyticsAccess = cookieStore.get(SURVEY_ANALYTICS_COOKIE)?.value === 'granted';
+  const hasAnalyticsAccess = hasSurveyAnalyticsAccess(cookieStore.get(SURVEY_ANALYTICS_COOKIE)?.value);
   const user = await getCurrentUserFromSession();
   const activeChildId = user ? await getActiveChildIdForUser(user.id) : null;
   const child =
@@ -35,7 +35,7 @@ export default async function SurveyAnalyticsPage() {
 
   const profileLetter = (child?.name?.trim()?.charAt(0) ?? 'M').toUpperCase();
 
-  const responses = await prisma.surveyResponse.findMany({
+  const responses = !hasAnalyticsAccess || !user ? [] : await prisma.surveyResponse.findMany({
     where: { version: SURVEY_VERSION },
     orderBy: { submittedAt: 'desc' },
     select: {
