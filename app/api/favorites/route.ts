@@ -1,5 +1,6 @@
 ﻿import { NextResponse } from 'next/server';
 import { getActiveChildIdForUser, getCurrentUserFromSession } from '@/lib/auth';
+import { buildVideoPolicyClauses, getActiveChildPolicy } from '@/lib/child-policy';
 import { getLocaleFromCookie, translate } from '@/lib/i18n/server';
 import { prisma } from '@/lib/prisma';
 
@@ -14,8 +15,14 @@ export async function GET() {
     return NextResponse.json([]);
   }
 
+  const policy = await getActiveChildPolicy(user.id);
+  const policyClauses = buildVideoPolicyClauses(policy);
   const favorites = await prisma.favorite.findMany({
-    where: { userId: user.id, childId: activeChildId },
+    where: {
+      userId: user.id,
+      childId: activeChildId,
+      ...(policyClauses.length ? { video: { AND: policyClauses } } : {})
+    },
     orderBy: { createdAt: 'desc' },
     select: {
       id: true,

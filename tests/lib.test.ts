@@ -11,6 +11,7 @@ import { toTitleCase } from '../lib/text.ts';
 import { formatDuration, formatViews } from '../lib/video-format.ts';
 import {
   ENTERTAINMENT_CATEGORIES,
+  isVideoAllowedByChildPolicy,
   localizeCategoryName,
 } from '../lib/categories.ts';
 import {
@@ -273,5 +274,28 @@ describe('survey analytics access (lib/survey-auth.ts)', () => {
     delete process.env.SURVEY_ANALYTICS_PASSWORD;
     assert.equal(isValidSurveyAnalyticsPassword('anything'), false);
     assert.equal(hasSurveyAnalyticsAccess(createSurveyAnalyticsToken('anything')), false);
+  });
+});
+
+describe('isVideoAllowedByChildPolicy (lib/categories.ts)', () => {
+  it('allows everything without a policy', () => {
+    assert.equal(
+      isVideoAllowedByChildPolicy(null, { ageGroup: '10-13', category: 'Развлечения' }),
+      true,
+    );
+  });
+
+  it('blocks age groups the parent did not allow', () => {
+    const policy = { allowedAgeGroups: ['4-6'], educationalOnly: false };
+    assert.equal(isVideoAllowedByChildPolicy(policy, { ageGroup: '4-6', category: 'Наука' }), true);
+    assert.equal(isVideoAllowedByChildPolicy(policy, { ageGroup: '7-9', category: 'Наука' }), false);
+  });
+
+  it('blocks every entertainment category in educational-only mode', () => {
+    const policy = { allowedAgeGroups: [], educationalOnly: true };
+    for (const category of ENTERTAINMENT_CATEGORIES) {
+      assert.equal(isVideoAllowedByChildPolicy(policy, { ageGroup: '4-6', category }), false);
+    }
+    assert.equal(isVideoAllowedByChildPolicy(policy, { ageGroup: '4-6', category: 'Наука' }), true);
   });
 });

@@ -31,7 +31,7 @@ export async function GET(req: Request) {
   });
 
   if (grouped.length === 0 && contentType === 'LONG') {
-    return NextResponse.json(getDemoLongCategoryCounts(locale));
+    return NextResponse.json(getDemoLongCategoryCounts(locale, policy));
   }
 
   return NextResponse.json(

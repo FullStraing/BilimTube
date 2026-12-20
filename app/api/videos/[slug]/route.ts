@@ -36,7 +36,7 @@ export async function GET(
   });
 
   if (!video) {
-    const demoVideo = getDemoLongVideoBySlug(slug, locale);
+    const demoVideo = getDemoLongVideoBySlug(slug, locale, policy);
     if (demoVideo) {
       return NextResponse.json({ ...demoVideo, isFavorite: false });
     }

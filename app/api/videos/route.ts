@@ -52,7 +52,7 @@ export async function GET(req: Request) {
   });
 
   if (videos.length === 0) {
-    const demoVideos = getFilteredDemoLongVideos(locale, { q, category, ageGroup, limit });
+    const demoVideos = getFilteredDemoLongVideos(locale, { q, category, ageGroup, limit, policy });
     return NextResponse.json(demoVideos.map((video) => ({ ...video, isFavorite: false })));
   }
 

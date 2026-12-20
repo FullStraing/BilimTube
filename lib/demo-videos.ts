@@ -1,5 +1,6 @@
 import type { Locale } from '@/lib/i18n/messages';
 import { localizeVideo, localizeVideoList } from '@/lib/content-localization';
+import { isVideoAllowedByChildPolicy, type ChildVideoPolicy } from '@/lib/categories';
 
 export type DemoVideo = {
   id: string;
@@ -100,11 +101,15 @@ export function getFilteredDemoLongVideos(
     category?: string | null;
     ageGroup?: string | null;
     limit?: number;
+    policy?: ChildVideoPolicy | null;
   } = {}
 ) {
   const q = filters.q?.trim().toLowerCase();
 
-  let items = getDemoLongVideos(locale);
+  let items = localizeVideoList(
+    demoLongVideos.filter((video) => isVideoAllowedByChildPolicy(filters.policy ?? null, video)),
+    locale
+  );
 
   if (filters.category) {
     items = items.filter((video) => video.category === filters.category);
@@ -128,13 +133,21 @@ export function getFilteredDemoLongVideos(
   return items;
 }
 
-export function getDemoLongVideoBySlug(slug: string, locale: Locale) {
+export function getDemoLongVideoBySlug(
+  slug: string,
+  locale: Locale,
+  policy: ChildVideoPolicy | null = null
+) {
   const video = demoLongVideos.find((item) => item.slug === slug);
-  return video ? localizeVideo(video, locale) : null;
+  if (!video || !isVideoAllowedByChildPolicy(policy, video)) return null;
+  return localizeVideo(video, locale);
 }
 
-export function getDemoLongCategoryCounts(locale: Locale) {
-  const items = getDemoLongVideos(locale);
+export function getDemoLongCategoryCounts(locale: Locale, policy: ChildVideoPolicy | null = null) {
+  const items = localizeVideoList(
+    demoLongVideos.filter((video) => isVideoAllowedByChildPolicy(policy, video)),
+    locale
+  );
   const counts = new Map<string, number>();
 
   for (const video of items) {
@@ -146,11 +159,19 @@ export function getDemoLongCategoryCounts(locale: Locale) {
     .map(([name, count]) => ({ name, count }));
 }
 
-export function getSimilarDemoLongVideos(slug: string, locale: Locale, limit = 8) {
+export function getSimilarDemoLongVideos(
+  slug: string,
+  locale: Locale,
+  limit = 8,
+  policy: ChildVideoPolicy | null = null
+) {
   const current = demoLongVideos.find((item) => item.slug === slug);
   if (!current) return [];
 
-  const localized = getDemoLongVideos(locale);
+  const localized = localizeVideoList(
+    demoLongVideos.filter((video) => isVideoAllowedByChildPolicy(policy, video)),
+    locale
+  );
 
   return localized
     .filter((item) => item.slug !== slug)

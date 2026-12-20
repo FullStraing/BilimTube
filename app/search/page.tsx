@@ -52,8 +52,8 @@ export default async function SearchPage({
     })
   ]);
 
-  const fallbackVideos = videos.length === 0 ? getFilteredDemoLongVideos(locale, { category, limit: 40 }) : [];
-  const fallbackGroups = grouped.length === 0 ? getDemoLongCategoryCounts(locale) : [];
+  const fallbackVideos = videos.length === 0 ? getFilteredDemoLongVideos(locale, { category, limit: 40, policy }) : [];
+  const fallbackGroups = grouped.length === 0 ? getDemoLongCategoryCounts(locale, policy) : [];
   const sourceGroups = grouped.length ? grouped.map((item) => ({ name: item.category, count: item._count._all })) : fallbackGroups;
 
   const localizedVideos = videos.length ? localizeVideoList(videos, locale) : fallbackVideos;

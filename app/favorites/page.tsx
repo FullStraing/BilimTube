@@ -1,5 +1,6 @@
 ﻿import { Heart } from 'lucide-react';
 import { getActiveChildIdForUser, getCurrentUserFromSession } from '@/lib/auth';
+import { buildVideoPolicyClauses, getActiveChildPolicy } from '@/lib/child-policy';
 import { prisma } from '@/lib/prisma';
 import { VideoCard } from '@/components/video/video-card';
 import { MainNavigation } from '@/components/layout/main-navigation';
@@ -20,9 +21,15 @@ export default async function FavoritesPage() {
 
   const profileLetter = (child?.name?.trim()?.charAt(0) ?? 'M').toUpperCase();
 
+  const policy = user ? await getActiveChildPolicy(user.id) : null;
+  const policyClauses = buildVideoPolicyClauses(policy);
   const favorites = user
     ? await prisma.favorite.findMany({
-        where: { userId: user.id, childId: activeChildId },
+        where: {
+          userId: user.id,
+          childId: activeChildId,
+          ...(policyClauses.length ? { video: { AND: policyClauses } } : {})
+        },
         orderBy: { createdAt: 'desc' },
         select: {
           id: true,

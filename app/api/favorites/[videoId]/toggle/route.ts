@@ -1,5 +1,6 @@
 ﻿import { NextResponse } from 'next/server';
 import { getActiveChildIdForUser, getCurrentUserFromSession } from '@/lib/auth';
+import { buildVideoPolicyClauses, getActiveChildPolicy } from '@/lib/child-policy';
 import { getLocaleFromCookie, translate } from '@/lib/i18n/server';
 import { prisma } from '@/lib/prisma';
 
@@ -48,6 +49,15 @@ export async function POST(
   if (existing) {
     await prisma.favorite.delete({ where: { id: existing.id } });
     return NextResponse.json({ isFavorite: false });
+  }
+
+  const policy = await getActiveChildPolicy(user.id);
+  const allowedVideo = await prisma.video.findFirst({
+    where: { AND: [{ id: videoId }, ...buildVideoPolicyClauses(policy)] },
+    select: { id: true }
+  });
+  if (!allowedVideo) {
+    return NextResponse.json({ error: translate(locale, 'common.videoNotFound') }, { status: 404 });
   }
 
   await prisma.favorite.create({

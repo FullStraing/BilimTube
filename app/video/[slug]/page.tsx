@@ -57,7 +57,7 @@ export default async function VideoPage({
     }
   });
 
-  const fallbackVideo = getDemoLongVideoBySlug(slug, locale);
+  const fallbackVideo = getDemoLongVideoBySlug(slug, locale, policy);
   const video = dbVideo ? localizeVideo(dbVideo, locale) : fallbackVideo;
   const isDemoVideo = !dbVideo && Boolean(fallbackVideo);
 
@@ -93,7 +93,7 @@ export default async function VideoPage({
         }
       })
     : [];
-  const localizedSimilar = similar.length ? localizeVideoList(similar, locale) : getSimilarDemoLongVideos(slug, locale);
+  const localizedSimilar = similar.length ? localizeVideoList(similar, locale) : getSimilarDemoLongVideos(slug, locale, 8, policy);
 
   let isFavorite = false;
   if (dbVideo && user && activeChildId) {

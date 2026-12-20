@@ -1,6 +1,6 @@
 ﻿import type { Locale } from '@/lib/i18n/messages';
 
-export const ENTERTAINMENT_CATEGORIES = ['Мультфильмы', 'Игры', 'Творчество'] as const;
+export const ENTERTAINMENT_CATEGORIES = ['Мультфильмы', 'Игры', 'Творчество', 'Развлечения'] as const;
 
 const categoryLabels: Record<string, Record<Locale, string>> = {
   'Наука': { ru: 'Наука', en: 'Science', ky: 'Илим' },
@@ -20,4 +20,31 @@ const categoryLabels: Record<string, Record<Locale, string>> = {
 
 export function localizeCategoryName(category: string, locale: Locale) {
   return categoryLabels[category]?.[locale] ?? category;
+}
+
+export type ChildVideoPolicy = {
+  allowedAgeGroups: string[];
+  educationalOnly: boolean;
+};
+
+/**
+ * In-memory equivalent of the Prisma clauses in lib/child-policy.ts, for
+ * content that does not come from the database (demo fallback videos).
+ * `category` must be the source (Russian) category name, before localization.
+ */
+export function isVideoAllowedByChildPolicy(
+  policy: ChildVideoPolicy | null,
+  video: { ageGroup: string; category: string }
+): boolean {
+  if (!policy) return true;
+  if (policy.allowedAgeGroups.length > 0 && !policy.allowedAgeGroups.includes(video.ageGroup)) {
+    return false;
+  }
+  if (
+    policy.educationalOnly &&
+    (ENTERTAINMENT_CATEGORIES as readonly string[]).includes(video.category)
+  ) {
+    return false;
+  }
+  return true;
 }
